@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Jo-Nin Garden Resort</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="homepage_styles.css">
+<link rel="stylesheet" href="admin_style.css">
+</head>
+<body>
+<nav>
+  <div class="nav-logo">Jo-Nin</div>
+  <ul class="nav-links">
+    <li><a href="homepage_index.html">Home</a></li>
+    <li><a href="pools_index.html">Pools</a></li>
+    <li><a href="amenities_index.html">Amenities</a></li>
+    <li><a href="rates_index.html">Rates</a></li>
+    <li><a href="contact_index.html">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="logout()">Logout</button>
+</nav>
+<section class="admin-hero">
+  <div class="admin-hero-inner">
+    <div class="hero-copy">
+      <span class="section-tag">Staff Portal</span>
+      <h1>Admin Dashboard</h1>
+      <p>Manage bookings, review resort activity, and keep Jo-Nin running smoothly.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="window.location.href='scanner_index.html'">📷 Open QR Scanner</button>
+        <button class="btn-secondary" onclick="viewReports()">View Reports</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card"><span class="stat-label">Today</span><h2 id="total-guests">—</h2><p>guests currently checked in</p></div>
+      <div class="stat-card"><span class="stat-label">Bookings</span><h2 id="total-bookings">—</h2><p>new reservations this week</p></div>
+      <div class="stat-card"><span class="stat-label">Revenue</span><h2 id="total-revenue">—</h2><p>earned in the last 7 days</p></div>
+    </div>
+  </div>
+</section>
+<main class="admin-dashboard">
+  <div class="dashboard-grid">
+    <section class="dashboard-panel">
+      <div class="panel-header">
+        <h2>Recent Bookings</h2>
+        <span class="panel-sub">Latest activity and status updates</span>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Guest</th><th>Package</th><th>Date</th><th>Check-in</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr><td colspan="6" style="text-align:center;padding:20px;color:#888">Loading bookings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-card">
+        <h3>Quick Actions <span id="chat-notif-badge" style="display:none;background:#BE2130;color:white;font-size:11px;padding:2px 7px;border-radius:10px;margin-left:6px">0</span></h3>
+        <ul>
+          <li><button class="sidebar-btn" onclick="window.location.href='scanner_index.html'">📷 QR Scanner</button></li>
+          <li><button class="sidebar-btn" onclick="viewReports()">📊 View Reports</button></li>
+          <li><button class="sidebar-btn" onclick="loadRecentBookings()">🔄 Refresh Bookings</button></li>
+        </ul>
+      </div>
+      <div class="sidebar-card sidebar-card-alt">
+        <h3>Resort Status</h3>
+        <div class="status-grid">
+          <div><span class="status-dot active"></span><p>Pool areas ready</p></div>
+          <div><span class="status-dot warning"></span><p>Food stall restock</p></div>
+          <div><span class="status-dot offline"></span><p>Event lights check</p></div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <h3>Today's Attendance</h3>
+        <p id="attendance-summary" style="font-size:14px;color:#888;margin-top:8px">Loading...</p>
+      </div>
+          <div class="sidebar-card">
+        <h3>💬 Live Chat Requests</h3>
+        <div id="chat-sessions-list" style="margin-top:8px"><p style="color:#888;font-size:13px;text-align:center;padding:16px">Loading...</p></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div id="admin-modal" class="admin-modal-overlay">
+  <div class="admin-modal-box">
+    <button class="admin-modal-close" onclick="closeAdminModal()">&times;</button>
+    <div id="admin-modal-content"></div>
+  </div>
+</div>
+<footer>
+  <div class="footer-logo">Jo-Nin Garden Resort</div>
+  <p class="footer-tagline">Admin dashboard for resort operations.</p>
+  <p class="footer-copy">© 2026 Jo-Nin Garden Resort</p>
+</footer>
+<script>
+  (function() {
+    const user = JSON.parse(localStorage.getItem('joNinCurrentUser') || 'null');
+    if (!user || user.role !== 'admin') {
+      alert('Access denied. Admins only.');
+      window.location.href = 'homepage_index.html';
+    }
+  })();
+</script>
+<script src="auth.js"></script>
+<script src="admindashboard_script.js"></script>
+<div id="admin-chat-panel" style="display:none;position:fixed;bottom:24px;right:24px;width:340px;height:480px;background:white;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:9999;flex-direction:column;overflow:hidden">
+  <div style="background:#1B6B3A;padding:14px 16px;color:white">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong id="admin-chat-guest-name" style="font-size:15px"></strong>
+        <p id="admin-chat-guest-email" style="font-size:11px;opacity:0.8;margin-top:2px"></p>
+      </div>
+      <button onclick="closeAdminChat()" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px">End Chat</button>
+    </div>
+  </div>
+  <div id="admin-chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:#fafafa"></div>
+  <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:6px">
+    <input id="admin-chat-input" type="text" placeholder="Type a reply..." style="flex:1;padding:8px 12px;border-radius:20px;border:1px solid #ddd;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')sendAdminMessage()" />
+    <button onclick="sendAdminMessage()" style="background:#1B6B3A;color:white;border:none;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:13px">Send</button>
+  </div>
+</div>
+
+<div id="admin-chat-panel" style="display:none;position:fixed;bottom:24px;right:24px;width:340px;height:480px;background:white;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:9999;flex-direction:column;overflow:hidden">
+  <div style="background:#1B6B3A;padding:14px 16px;color:white">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong id="admin-chat-guest-name" style="font-size:15px"></strong>
+        <p id="admin-chat-guest-email" style="font-size:11px;opacity:0.8;margin-top:2px"></p>
+      </div>
+      <button onclick="closeAdminChat()" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px">End Chat</button>
+    </div>
+  </div>
+  <div id="admin-chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:#fafafa"></div>
+  <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:6px">
+    <input id="admin-chat-input" type="text" placeholder="Type a reply..." style="flex:1;padding:8px 12px;border-radius:20px;border:1px solid #ddd;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')sendAdminMessage()" />
+    <button onclick="sendAdminMessage()" style="background:#1B6B3A;color:white;border:none;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:13px">Send</button>
+  </div>
+</div>
+</body>
+</html>
